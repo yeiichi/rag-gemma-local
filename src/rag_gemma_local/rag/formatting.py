@@ -3,15 +3,21 @@ from __future__ import annotations
 import os
 from collections.abc import Iterable
 
+from langchain_core.documents import Document
 
-def format_docs(docs: Iterable) -> str:
+
+def source_label(doc: Document) -> str:
+    source = os.path.basename(doc.metadata.get("source", "Unknown Document"))
+    page = doc.metadata.get("page")
+    page_label = f" - Page {page + 1}" if isinstance(page, int) else ""
+    return f"{source}{page_label}"
+
+
+def format_docs(docs: Iterable[Document]) -> str:
     formatted = []
     labels = []
     for doc in docs:
-        source = os.path.basename(doc.metadata.get("source", "Unknown Document"))
-        page = doc.metadata.get("page")
-        page_label = f" - Page {page + 1}" if isinstance(page, int) else ""
-        label = f"{source}{page_label}"
+        label = source_label(doc)
         if label not in labels:
             labels.append(label)
         formatted.append(f"Content from [{label}]:\n{doc.page_content}")

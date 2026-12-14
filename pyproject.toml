@@ -49,7 +49,7 @@ docs = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/rag_gemma_local"]
+packages = ["src/rag_gemma_local", "src/webapp"]
 
 [tool.ruff]
 line-length = 88
