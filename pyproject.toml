@@ -28,9 +28,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+gemini = ["google-genai>=1.0.0"]
 llama-cpp = [
   "llama-cpp-python>=0.3.16",
 ]
+web = ["django>=5.1,<6.0", "waitress>=3.0.0", "python-dotenv>=1.0.0"]
 
 [project.scripts]
 rag-gemma-local = "rag_gemma_local.cli:main"

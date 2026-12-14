@@ -1,0 +1,12 @@
+# Repository Guidelines
+- Branch: Work on `feat/django-gemini-ui`. Keep `main` assumptions intact (local `ollama` and `llama_cpp` providers must continue to work offline without cloud SDKs installed).
+- Runner: Always execute commands via `uv run ...` (e.g., `uv run pytest`, `uv run python src/webapp/manage.py ...`). Never invoke global `python` or `pip`.
+- Dependencies: Add `google-genai>=1.0.0` under `[project.optional-dependencies]` -> `gemini`, and `django>=5.1,<6.0`, `waitress>=3.0.0`, `python-dotenv>=1.0.0` under `web` in `pyproject.toml`. Keep `llm/gemini.py` import-safe when `google-genai` is not installed (raise a clear ImportError only when instantiated).
+- Core package (`src/rag_gemma_local/`):
+  - Implement `src/rag_gemma_local/llm/gemini.py` inheriting from `src/rag_gemma_local/llm/base.py`.
+  - Register `"gemini"` in `src/rag_gemma_local/llm/factory.py` and add `GEMINI_API_KEY` / `GEMINI_MODEL` settings in `src/rag_gemma_local/config.py`.
+- Web UI (`src/webapp/`):
+  - Build a minimal Django app under `src/webapp/` served via Waitress (`waitress-serve --app-dir=src --host=0.0.0.0 --port=8000 --threads=4 webapp.config.wsgi:application`).
+  - Wrap `RAGService` in a thread-safe singleton (`threading.Lock`) in `src/webapp/chat/rag_singleton.py` so Waitress threads share one ChromaDB and embedding instance and never hit SQLite lock errors on Windows.
+- Data & secrets: Never read, modify, or commit `.env`, `db.sqlite3`, `data/raw/`, `data/processed/`, or `data/indexes/`.
+- Tests: Add mocked `pytest` tests in `tests/` covering `llm/gemini.py` and Django views without network calls.

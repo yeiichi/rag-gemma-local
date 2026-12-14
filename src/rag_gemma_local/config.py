@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from dotenv import load_dotenv
 
 load_dotenv()
+
+DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 
 
 def _int_env(name: str, default: int) -> int:
@@ -43,6 +45,8 @@ class Settings:
     hf_model_filename: str
     ollama_base_url: str
     ollama_model: str
+    gemini_api_key: str | None = field(default=None, repr=False)
+    gemini_model: str = DEFAULT_GEMINI_MODEL
 
 
 def get_settings() -> Settings:
@@ -79,4 +83,6 @@ def get_settings() -> Settings:
         ),
         ollama_base_url=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434"),
         ollama_model=os.environ.get("OLLAMA_MODEL", "gemma:2b"),
+        gemini_api_key=os.environ.get("GEMINI_API_KEY"),
+        gemini_model=os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL),
     )
