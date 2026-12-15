@@ -6,9 +6,19 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv()
-
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+
+
+def load_runtime_env(default_path: Path | None = None) -> None:
+    configured_path = os.environ.get("RAG_ENV_FILE")
+    if configured_path is None:
+        load_dotenv(default_path)
+        return
+
+    env_path = Path(configured_path).expanduser()
+    if not env_path.is_file():
+        raise FileNotFoundError(f"RAG_ENV_FILE does not point to a file: {env_path}")
+    load_dotenv(env_path)
 
 
 def _int_env(name: str, default: int) -> int:
@@ -50,6 +60,7 @@ class Settings:
 
 
 def get_settings() -> Settings:
+    load_runtime_env()
     return Settings(
         chroma_db_path=Path(os.environ.get("CHROMA_DB_PATH", "./data/indexes/chroma")),
         raw_docs_path=Path(os.environ.get("RAW_DOCS_PATH", "./data/raw")),

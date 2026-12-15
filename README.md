@@ -28,6 +28,29 @@ HTTP adapter against a separately managed local runtime.
 
 ## Configure
 
+For internal documents, keep the source corpus, Chroma index, Django database,
+and environment file in a directory outside the checkout. Copy `.env.example`
+to that directory and set absolute paths in the copy. For example, on Windows:
+
+```dotenv
+RAW_DOCS_PATH=C:/private/rag-data/raw
+CHROMA_DB_PATH=C:/private/rag-data/indexes/chroma
+DJANGO_DB_PATH=C:/private/rag-data/db.sqlite3
+```
+
+Set `RAG_ENV_FILE` in the shell that launches ingestion or the app. In PowerShell:
+
+```powershell
+$env:RAG_ENV_FILE = 'C:/private/rag-data/.env'
+```
+
+Create the private directory and populate its `raw` folder before ingesting.
+The CLI and Django both load the selected file. Environment variables already
+set in the shell take precedence. Stop running instances before moving an
+existing database or index, then restart them with the new configuration.
+
+For the sample corpus, use the default local configuration:
+
 ```bash
 cp .env.example .env
 ```
@@ -86,11 +109,8 @@ the Hugging Face CLI first or download the file manually into `models/llm/`.
 
 ## Ingest documents
 
-Place source files under:
-
-```text
-data/raw/
-```
+Place source files in the directory configured by `RAW_DOCS_PATH`. The default
+is `data/raw/`.
 
 Then run:
 
@@ -114,7 +134,9 @@ make reindex
 ```
 
 `reindex` removes only the configured `CHROMA_DB_PATH`, and refuses to remove
-paths outside the project directory.
+paths outside the project directory. For an external index, use **Re-index documents**
+in the Django UI, or point `CHROMA_DB_PATH` at a fresh directory and run
+`make ingest`.
 
 The repository includes a tiny bilingual sample corpus under
 `data/raw/samples/`.
